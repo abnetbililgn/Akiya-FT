@@ -1,0 +1,22 @@
+name: apk
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: |
+          flutter create birr
+          cp main.dart birr/lib/main.dart
+          cd birr
+          rm -rf test
+          sed -i 's|<application|<uses-permission android:name="android.permission.READ_SMS"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          flutter pub add flutter_sms_inbox permission_handler
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birr-apk
+          path: birr/build/app/outputs/flutter-apk/app-release.apk
